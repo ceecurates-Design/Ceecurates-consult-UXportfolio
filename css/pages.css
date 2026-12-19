@@ -1,4 +1,4 @@
-/* Cee Curates. Inner pages: Case Studies, UI/UX, Graphics, AI Consulting.
+/* Christian Mohammed portfolio. Inner pages: Case Studies, UI/UX, AI Consulting.
    Loads after style.css and reuses its tokens, nav, footer and motion rules. */
 
 .nav__links a[aria-current="page"] { color: var(--butter); }
@@ -57,7 +57,7 @@ ol { padding: 0; margin: 0; list-style: none; }
 .phero__media img { width: 100%; height: auto; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.chips li, .chip {
+.chips li {
   font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
   padding: 10px 16px; border-radius: 999px; border: 1.5px solid currentColor;
 }
@@ -70,7 +70,6 @@ ol { padding: 0; margin: 0; list-style: none; }
 /* Sections */
 .section { position: relative; padding: clamp(70px, 10vw, 150px) var(--pad); overflow: clip; }
 .h2 { font-size: clamp(2.5rem, 7.2vw, 7.4rem); }
-.h2--sm { font-size: clamp(2.1rem, 5vw, 4.8rem); }
 .lede { font-size: clamp(1.1rem, 1.6vw, 1.45rem); line-height: 1.38; max-width: 44ch; margin-top: 1.1em; }
 .prose p { font-size: clamp(1.05rem, 1.45vw, 1.32rem); line-height: 1.48; max-width: 40em; }
 .prose p + p { margin-top: 1em; }
@@ -165,26 +164,6 @@ ol { padding: 0; margin: 0; list-style: none; }
 .proj__copy .eyebrow { color: var(--vermilion); margin-bottom: 14px; }
 .on-ink .proj__copy .eyebrow, .on-cobalt .proj__copy .eyebrow { color: var(--butter); }
 .proj__copy .h2 { font-size: clamp(2.3rem, 5.4vw, 5.4rem); margin-bottom: 0.4em; }
-
-/* ---------- Graphics gallery ---------- */
-.gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 40px); align-items: end; }
-.piece { grid-column: span 4; }
-.piece--wide { grid-column: span 8; }
-.piece--small { grid-column: span 3; }
-.piece__btn { display: block; width: 100%; border-radius: clamp(12px, 1.4vw, 20px); overflow: hidden; cursor: zoom-in; box-shadow: 0 36px 54px -30px rgba(14, 13, 19, 0.55); transition: scale 160ms var(--ease-out); }
-.piece__btn:active { scale: 0.985; }
-.piece__btn img { width: 100%; height: auto; transition: scale 700ms var(--ease-out); }
-.piece figcaption { margin-top: 14px; display: grid; gap: 4px; }
-.piece figcaption strong { font-weight: 700; font-size: 1.05rem; }
-.piece figcaption span { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.62; }
-.js .piece[data-reveal] { rotate: var(--tilt, 3deg); translate: 0 46px; transition: opacity 800ms var(--ease-out), translate 900ms var(--ease-out), rotate 900ms var(--ease-out); }
-.js .piece[data-reveal].in { rotate: 0deg; translate: 0 0; }
-
-.lightbox { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 94svh; overflow: visible; cursor: zoom-out; opacity: 0; scale: 0.96; transition: opacity 160ms ease, scale 160ms ease, overlay 160ms allow-discrete, display 160ms allow-discrete; }
-.lightbox[open] { opacity: 1; scale: 1; transition: opacity 260ms var(--ease-out), scale 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete; }
-@starting-style { .lightbox[open] { opacity: 0; scale: 0.96; } }
-.lightbox::backdrop { background-color: rgba(14, 13, 19, 0.86); }
-.lightbox img { max-width: 94vw; max-height: 92svh; width: auto; height: auto; border-radius: 14px; }
 
 /* ---------- AI Consulting ---------- */
 .orbit {
@@ -364,7 +343,6 @@ input[type="range"]:active::-webkit-slider-thumb { scale: 1.12; }
 /* Hover, only where hover is real */
 @media (hover: hover) and (pointer: fine) {
   .next:hover .next__title svg { rotate: 45deg; translate: 0.08em 0; }
-  .piece__btn:hover img { scale: 1.035; }
   .seg button:not([aria-selected="true"]):hover { background-color: rgba(243, 238, 227, 0.14); }
   .scn:not([aria-pressed="true"]):hover { background-color: rgba(243, 238, 227, 0.12); }
   .phone__replay:hover { background-color: rgba(243, 238, 227, 0.14); }
@@ -377,13 +355,9 @@ input[type="range"]:active::-webkit-slider-thumb { scale: 1.12; }
 @media (max-width: 860px) {
   .phero { min-height: 0; padding-top: 118px; }
   .phero__media { position: relative; right: auto; top: auto; width: 100%; margin: 28px 0 8px; order: 3; }
-  .phero--stack { justify-content: flex-start; }
   .split, .persona, .proj, .demo__grid, .calc, .caps { grid-template-columns: 1fr; }
   .proj--flip .proj__media { order: 0; }
   .stats, .points, .modes, .rules { grid-template-columns: 1fr; }
-  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .piece, .piece--small { grid-column: span 1; }
-  .piece--wide { grid-column: span 2; }
   .orbit { position: relative; right: auto; top: auto; translate: none; width: min(92vw, 440px); margin: 6px auto 30px; order: -1; }
   .phero--ai { justify-content: flex-start; }
   .svc { grid-template-columns: 1fr; gap: 12px; }
@@ -403,4 +377,51 @@ input[type="range"]:active::-webkit-slider-thumb { scale: 1.12; }
 .reduce .flip[aria-pressed="true"] .flip__face--front { opacity: 0; }
 .reduce .dcard { rotate: 0deg; }
 .reduce .bars i, .reduce .msg--typing i { animation: none; }
-.reduce .piece[data-reveal] { rotate: 0deg; translate: none; }
+
+/* ===== Liquid glass cards (inner pages). Same skin as style.css. ===== */
+.persona__card { --lg-c: var(--cobalt); }
+.phone, .calc__out, .flip__face--front { --lg-c: var(--ink); }
+.flip__face--back { --lg-c: var(--cobalt); }
+.persona__card, .svc, .dcard, .cap, .proj__media, .phone, .calc__out, .flip__face {
+  --lg-veil-c: color-mix(in srgb, var(--lg-c) var(--lg-veil), transparent);
+  border: 1.5px solid transparent;
+  background:
+    var(--glass-sheen) padding-box,
+    linear-gradient(var(--lg-veil-c), var(--lg-veil-c)) padding-box,
+    url("../assets/img/chrome-sm.avif") center / cover padding-box,
+    linear-gradient(var(--lg-c), var(--lg-c)) padding-box,
+    var(--glass-edge) border-box;
+  background-blend-mode: normal, normal, luminosity, normal, normal;
+}
+.persona__card, .svc, .cap, .calc__out, .flip__face { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 34px 60px -36px rgba(8, 12, 50, 0.55); }
+.dcard { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 -18px 40px -26px rgba(14, 13, 19, 0.5); }
+.proj__media { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 44px 70px -36px rgba(14, 13, 19, 0.6); }
+.phone { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 50px 80px -40px rgba(3, 6, 70, 0.9); }
+
+/* Glass controls: the segmented switch, situation buttons, chips, flow steps.
+   These are see-through, so the oil slick rim is a masked ring on ::after. */
+.seg, .scn, .chips li, .ia li {
+  position: relative; isolation: isolate;
+  border: 0;
+  background: var(--glass-sheen), var(--glass-tint);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 24px -16px rgba(2, 6, 30, 0.6);
+}
+.chips li, .ia li { background: var(--glass-sheen), color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+.seg::after, .scn::after, .chips li::after, .ia li::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  padding: 1.5px; background: var(--glass-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.scn[aria-pressed="true"] { background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 58%), var(--butter); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 24px -14px rgba(2, 6, 30, 0.6); }
+@media (hover: hover) and (pointer: fine) {
+  .scn:not([aria-pressed="true"]):hover { background: var(--glass-sheen), rgba(255, 255, 255, 0.14); }
+}
+.seg button[aria-selected="true"] { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.msg--them, .msg--agent, .msg--human { background-image: linear-gradient(170deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.btn--ghost { background: var(--glass-sheen); box-shadow: inset 0 0 0 1.5px currentColor, inset 0 2px 0 rgba(255, 255, 255, 0.35); }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .persona__card, .svc, .dcard, .cap, .proj__media, .phone, .calc__out, .flip__face { background: var(--lg-c) padding-box, var(--glass-edge) border-box; }
+  .seg, .scn:not([aria-pressed="true"]) { background: var(--ink); }
+}

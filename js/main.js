@@ -1,4 +1,4 @@
-/* Cee Curates motion engine.
+/* Portfolio motion engine (home page).
    One requestAnimationFrame loop. Every scroll linked effect reads a smoothed
    scroll value and writes transform or opacity only. */
 (() => {
@@ -147,15 +147,14 @@
   let fanW = 300;
   let fanStep = 0.36;
 
-  /* Hero fan on phones: swipe sideways to deal the next card to the front.
-     fanPos counts cards; it eases to fanTarget, and the cards wrap around. */
+  /* Hero fan: swipe, drag or trackpad-swipe sideways to deal the next card to
+     the front. fanPos counts cards; it eases to fanTarget, and the deck wraps. */
   let fanPos = 0;
   let fanTarget = 0;
   let fanDrag = null;
   let fanSwiped = false;
-  const fanSwipeable = () => !reduce;
   fanEl.addEventListener('pointerdown', (e) => {
-    if (!fanSwipeable() || fanDrag) return;
+    if (fanDrag) return;
     fanDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: fanPos, axis: null, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
   });
   fanEl.addEventListener('pointermove', (e) => {
@@ -197,7 +196,7 @@
   let wheelAcc = 0;
   let wheelLock = 0;
   fanEl.addEventListener('wheel', (e) => {
-    if (!fanSwipeable() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
     if (e.timeStamp < wheelLock) { wheelLock = e.timeStamp + 180; return; }
     wheelAcc += e.deltaX;
@@ -210,7 +209,7 @@
   }, { passive: false });
   // One gentle nudge after the intro so people find out the cards move.
   setTimeout(() => {
-    if (!fanSwipeable() || fanSwiped || scrollY > 40) return;
+    if (fanSwiped || scrollY > 40) return;
     fanTarget = 0.34;
     setTimeout(() => { if (!fanSwiped) fanTarget = 0; }, 900);
   }, 2600);
@@ -230,7 +229,6 @@
   const about = qs('[data-about]');
   const portrait = qs('[data-portrait]');
   const portraitBlock = qs('[data-portrait-block]');
-  const contact = qs('[data-contact]');
 
   /* Measurements, cached and refreshed on resize */
   let vw = innerWidth;
@@ -271,7 +269,6 @@
     m.statement = box(statement);
     m.wall = box(wall);
     m.about = box(about);
-    m.contact = box(contact);
     if (wordsEl) m.words = box(wordsEl);
 
     // Wheel geometry. Wide screens: the wheel sits off the right edge and cards
@@ -444,7 +441,7 @@
           if (rects[i].top < vh * 0.55) top = i;
           const next = rects[i + 1];
           let cover = 0;
-          if (next && !reduce) {
+          if (next) {
             const h = t.el.offsetHeight;
             cover = clamp((rects[i].top + h - next.top) / h);
           }
@@ -523,4 +520,26 @@
   });
   addEventListener('load', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+  /* Liquid glass: a soft light that follows the pointer across glass surfaces. */
+  if (fine) {
+    let glassEl = null;
+    let glassEv = null;
+    let glassQueued = false;
+    addEventListener('pointermove', (e) => {
+      glassEv = e;
+      if (glassQueued) return;
+      glassQueued = true;
+      requestAnimationFrame(() => {
+        glassQueued = false;
+        const el = glassEv.target.closest && glassEv.target.closest('.nav, .glass');
+        if (glassEl && glassEl !== el) { glassEl.style.removeProperty('--lx'); glassEl.style.removeProperty('--ly'); }
+        glassEl = el;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--lx', `${(glassEv.clientX - r.left).toFixed(0)}px`);
+        el.style.setProperty('--ly', `${(glassEv.clientY - r.top).toFixed(0)}px`);
+      });
+    }, { passive: true });
+  }
 })();

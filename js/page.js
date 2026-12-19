@@ -1,5 +1,5 @@
-/* Cee Curates inner pages. Shared behavior: nav, menu, reveals, sheets,
-   lightbox, video, and one scroll loop that writes transform only. */
+/* Portfolio inner pages. Shared behavior: nav, menu, reveals, sheets,
+   video, and one scroll loop that writes transform only. */
 (() => {
   const html = document.documentElement;
   const reduce = html.classList.contains('reduce');
@@ -74,21 +74,6 @@
     });
   });
 
-  /* Lightbox for gallery pieces */
-  const lightbox = qs('[data-lightbox]');
-  if (lightbox && lightbox.showModal) {
-    const big = qs('img', lightbox);
-    qsa('[data-zoom]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const img = qs('img', btn);
-        big.src = img.currentSrc || img.src;
-        big.alt = img.alt;
-        lightbox.showModal();
-      });
-    });
-    lightbox.addEventListener('click', () => lightbox.close());
-  }
-
   /* Video plays only while on screen */
   if ('IntersectionObserver' in window) {
     const vio = new IntersectionObserver((entries) => {
@@ -130,7 +115,6 @@
   const mouse = { px: -200, py: -200, cx: -200, cy: -200 };
   const cursor = qs('[data-cursor-el]');
   const cursorLabel = cursor ? qs('span', cursor) : null;
-  const magnets = qsa('[data-magnetic]').map((el) => ({ el, x: 0, y: 0, tx: 0, ty: 0 }));
   if (fine) {
     addEventListener('pointermove', (e) => { mouse.px = e.clientX; mouse.py = e.clientY; }, { passive: true });
     if (cursor) {
@@ -139,14 +123,6 @@
         el.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
       });
     }
-    magnets.forEach((mg) => {
-      mg.el.addEventListener('pointermove', (e) => {
-        const r = mg.el.getBoundingClientRect();
-        mg.tx = (e.clientX - (r.left + r.width / 2)) * 0.35;
-        mg.ty = (e.clientY - (r.top + r.height / 2)) * 0.35;
-      });
-      mg.el.addEventListener('pointerleave', () => { mg.tx = 0; mg.ty = 0; });
-    });
   }
 
   let smooth = scrollY;
@@ -159,7 +135,6 @@
     smooth = lerp(smooth, y, k);
     const vel = y - smooth;
     const vh = html.clientHeight || innerHeight;
-    const vw = html.clientWidth || innerWidth;
 
     // Read first, then write, so the browser lays out once per frame.
     const live = fx.filter((f) => f.on);
@@ -172,8 +147,6 @@
       const p = f.p;
       let t = '';
       if (f.type === 'rotate') t = `rotate(${lerp(f.a, f.b, p).toFixed(2)}deg)`;
-      else if (f.type === 'shift') t = `translate3d(${((0.5 - p) * f.a * vw / 100).toFixed(1)}px,0,0)`;
-      else if (f.type === 'rise') t = `translate3d(0,${((0.5 - p) * f.a).toFixed(1)}px,0)`;
       else if (f.type === 'tilt') t = `perspective(1400px) rotateY(${lerp(f.a, f.b, p).toFixed(2)}deg) rotate(${lerp(f.a, f.b, p) * 0.12}deg)`;
       else if (f.type === 'orbit') t = `rotate(${((now * 0.006 + smooth * 0.12) * f.a).toFixed(2)}deg)`;
       f.el.style.transform = t;
@@ -186,17 +159,10 @@
       t.track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
     });
 
-    if (fine) {
-      if (cursor) {
-        mouse.cx = lerp(mouse.cx, mouse.px, k * 1.6);
-        mouse.cy = lerp(mouse.cy, mouse.py, k * 1.6);
-        cursor.style.transform = `translate3d(${mouse.cx.toFixed(1)}px,${mouse.cy.toFixed(1)}px,0)`;
-      }
-      magnets.forEach((mg) => {
-        mg.x = lerp(mg.x, mg.tx, k);
-        mg.y = lerp(mg.y, mg.ty, k);
-        mg.el.style.transform = `translate3d(${mg.x.toFixed(1)}px,${mg.y.toFixed(1)}px,0)`;
-      });
+    if (fine && cursor) {
+      mouse.cx = lerp(mouse.cx, mouse.px, k * 1.6);
+      mouse.cy = lerp(mouse.cy, mouse.py, k * 1.6);
+      cursor.style.transform = `translate3d(${mouse.cx.toFixed(1)}px,${mouse.cy.toFixed(1)}px,0)`;
     }
     requestAnimationFrame(frame);
   };
@@ -206,4 +172,26 @@
   addEventListener('resize', measureTapes);
   addEventListener('load', measureTapes);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureTapes);
+
+  /* Liquid glass: a soft light that follows the pointer across glass surfaces. */
+  if (fine) {
+    let glassEl = null;
+    let glassEv = null;
+    let glassQueued = false;
+    addEventListener('pointermove', (e) => {
+      glassEv = e;
+      if (glassQueued) return;
+      glassQueued = true;
+      requestAnimationFrame(() => {
+        glassQueued = false;
+        const el = glassEv.target.closest && glassEv.target.closest('.nav, .glass');
+        if (glassEl && glassEl !== el) { glassEl.style.removeProperty('--lx'); glassEl.style.removeProperty('--ly'); }
+        glassEl = el;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--lx', `${(glassEv.clientX - r.left).toFixed(0)}px`);
+        el.style.setProperty('--ly', `${(glassEv.clientY - r.top).toFixed(0)}px`);
+      });
+    }, { passive: true });
+  }
 })();

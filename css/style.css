@@ -1,4 +1,4 @@
-/* Cee Curates. Rebrand 2026.
+/* Christian Mohammed portfolio. Rebrand 2026.
    Palette: cobalt, ink, bone, vermilion, butter.
    Motion rules: transform and opacity only, custom easing, reduced motion respected. */
 
@@ -14,6 +14,14 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --pad: clamp(18px, 3.4vw, 52px);
+
+  /* Liquid glass, drawn without blur or refraction so it stays cheap on phones:
+     a tint, a sheen, a bright rim where light catches the edge, and an oil
+     slick edge taken from the business card's liquid chrome. */
+  --glass-tint: rgba(8, 14, 46, 0.5);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.09) 26%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.05) 76%, rgba(255, 255, 255, 0.16) 100%);
+  --glass-edge: conic-gradient(from 210deg, rgba(255, 255, 255, 0.95), rgba(140, 225, 255, 0.6) 11%, rgba(138, 240, 122, 0.65) 20%, rgba(255, 176, 74, 0.6) 28%, rgba(255, 255, 255, 0.22) 40%, rgba(120, 160, 255, 0.35) 58%, rgba(255, 255, 255, 0.9) 76%, rgba(160, 235, 255, 0.55) 88%, rgba(255, 255, 255, 0.95));
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), inset 0 0 22px rgba(160, 225, 255, 0.1), 0 14px 34px -14px rgba(2, 6, 30, 0.65);
   --font-display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
   --font-body: "Bricolage Grotesque", "Helvetica Neue", system-ui, sans-serif;
   --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
@@ -131,7 +139,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 html:not(.js) .loader, .skip-loader .loader { display: none; }
 .loader.is-done { clip-path: inset(0 0 100% 0); }
-.loader__mark { font-size: clamp(3rem, 11vw, 8.5rem); display: flex; align-items: center; gap: 0.06em; }
+.loader__mark { font-size: clamp(2.2rem, 8vw, 6.5rem); display: flex; align-items: center; gap: 0.06em; }
 .loader__mark .burst { color: var(--butter); animation: spin 2.4s linear infinite; }
 .loader__row {
   display: flex; justify-content: space-between; gap: 40px;
@@ -147,11 +155,11 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
   white-space: nowrap;
   display: flex; align-items: center; gap: 6px;
   padding: 7px 7px 7px 20px;
-  background: rgba(14, 13, 19, 0.86);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  background: var(--glass-sheen), rgba(9, 13, 40, 0.8);
   border-radius: 999px;
   color: var(--bone);
-  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--glass-shadow);
+  isolation: isolate;
   transition: transform 420ms var(--ease-out);
 }
 .nav.is-hidden { transform: translate(-50%, -160%); }
@@ -176,10 +184,31 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 }
 .nav__toggle:active { scale: 0.97; }
 
+/* Shared glass edge and moving light. --lx / --ly follow the pointer. */
+.nav::before, .glass::before, .fcard::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  padding: 1.25px; background: var(--glass-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.nav::after, .glass::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(180px circle at var(--lx, 22%) var(--ly, -30%), rgba(255, 255, 255, 0.2), transparent 62%);
+}
+.glass { position: relative; isolation: isolate; background: var(--glass-sheen), var(--glass-tint); box-shadow: var(--glass-shadow); color: var(--bone); }
+/* Colored buttons stay solid (color lives on a solid layer) but get the glass gloss. */
+.nav__cta, .nav__toggle, .menu__foot a:first-child {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%);
+}
+
 /* Mobile menu */
 .menu {
   position: fixed; inset: 0; z-index: 45;
-  background: var(--cobalt); color: var(--bone);
+  background: linear-gradient(180deg, rgba(5, 9, 34, 0.62), rgba(5, 9, 34, 0.8)), url("../assets/img/chrome-sm.avif") center / cover no-repeat, #0a1a4f;
+  color: var(--bone);
   display: flex; flex-direction: column; justify-content: space-between;
   padding: 110px var(--pad) calc(28px + env(safe-area-inset-bottom));
   clip-path: inset(0 0 100% 0);
@@ -204,17 +233,35 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 .menu.is-open .menu__links a:nth-child(3) { transition-delay: 220ms; }
 .menu.is-open .menu__links a:nth-child(4) { transition-delay: 270ms; }
 .menu__foot { display: flex; flex-wrap: wrap; gap: 10px; }
-.menu__foot a { padding: 12px 18px; border-radius: 999px; border: 1.5px solid rgba(243, 238, 227, 0.5); font-weight: 600; }
-.menu__foot a:first-child { background: var(--butter); color: var(--ink); border-color: var(--butter); }
+.menu__foot a { position: relative; isolation: isolate; padding: 12px 18px; border-radius: 999px; font-weight: 600; background: var(--glass-sheen), var(--glass-tint); box-shadow: var(--glass-shadow); }
+.menu__foot a:not(:first-child)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1.25px; background: var(--glass-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none;
+}
+.menu__foot a:first-child { background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%), var(--butter); color: var(--ink); }
 
 /* Hero */
 .hero {
   position: relative;
   min-height: 100svh;
-  background: var(--cobalt);
+  background: #0a1a4f;
   padding: 96px var(--pad) var(--pad);
   display: flex; flex-direction: column;
   overflow: clip;
+  isolation: isolate;
+}
+.hero::before {
+  content: ""; position: absolute; inset: -5%; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4, 9, 38, 0.42) 0%, rgba(4, 9, 38, 0.22) 42%, rgba(4, 9, 38, 0.5) 100%),
+    url("../assets/img/chrome.avif") center / cover no-repeat;
+  animation: chrome-drift 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes chrome-drift {
+  from { transform: translate3d(-1.6%, -1.2%, 0) scale(1.03); }
+  to { transform: translate3d(1.6%, 1.2%, 0) scale(1.08); }
 }
 .hero__meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 
@@ -225,6 +272,10 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
   font-size: clamp(3.4rem, min(14.4vw, 24.5svh), 19rem);
 }
 .hero__title .mask { will-change: transform; }
+/* The italic lines need room for descenders (the tail of the g), without
+   changing the line spacing. They start a little lower so they still hide fully. */
+.hero__title .mask--boss { padding-bottom: 0.3em; margin-bottom: -0.3em; }
+.js:not(.is-ready) .hero .mask--boss > span { transform: translateY(140%); }
 .mask--boss em {
   font-family: var(--font-serif); font-style: italic; font-weight: 400; font-stretch: 100%;
   font-variation-settings: "SOFT" 100, "WONK" 1;
@@ -259,17 +310,17 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
   will-change: transform;
 }
 .fcard img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.fcard { isolation: isolate; }
+.fcard::before { z-index: 2; padding: 1.5px; }
+.fcard::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 22%, rgba(255, 255, 255, 0) 40%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
 .fcard--contain img { object-fit: contain; }
 .fcard--bone { background: var(--bone); }
 .fcard--bone img { padding: 6% 4% 14%; }
 .fcard--monarch { background: linear-gradient(90deg, #c5112f, #d2a75c); }
-.fcard__tag {
-  position: absolute; left: 8px; bottom: 8px;
-  font-family: var(--font-mono); font-size: clamp(9px, 0.72vw, 11px); letter-spacing: 0.08em; text-transform: uppercase;
-  background: var(--ink); color: var(--bone);
-  padding: 6px 9px; border-radius: 999px; line-height: 1;
-  white-space: nowrap;
-}
 /* The deck is a carousel on every screen: drag it, flick it, or swipe the
    trackpad sideways. Vertical drags still scroll the page. */
 .fan__hint { display: none; }
@@ -279,10 +330,18 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 .motion .fcard img { -webkit-user-drag: none; pointer-events: none; }
 .motion .fan__hint {
   display: flex; align-items: center; gap: 10px;
-  position: absolute; left: 50%; top: calc(100% + 46px); translate: -50% 0;
+  position: absolute; left: 50%; top: calc(100% + 40px); translate: -50% 0;
   margin: 0; z-index: 200; pointer-events: none;
   font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--bone); opacity: 0.85; white-space: nowrap;
+  color: var(--bone); white-space: nowrap;
+  padding: 8px 14px; border-radius: 999px;
+  isolation: isolate;
+  background: var(--glass-sheen), var(--glass-tint); box-shadow: var(--glass-shadow);
+}
+.motion .fan__hint::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1.25px; background: var(--glass-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none;
 }
 .fan__arrow { display: inline-block; font-size: 1.15em; animation: fan-point 1.6s var(--ease-out) infinite; }
 .fan__arrow--l { --dir: -1; }
@@ -450,9 +509,7 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
   will-change: transform;
 }
 .tile__card--ink { background: var(--ink); }
-.tile__card--cobalt { background: var(--cobalt); }
 .tile__card img, .tile__card video { width: 100%; height: 100%; object-fit: cover; }
-.tile__card--pad img { object-fit: contain; padding: 7%; }
 .tile__cap {
   width: 0; min-width: 100%;
   display: grid; grid-template-columns: 1fr; row-gap: 2px;
@@ -552,11 +609,12 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 /* Footer */
 .footer { background: var(--ink); color: var(--bone); padding: clamp(30px, 5vw, 70px) var(--pad) calc(26px + env(safe-area-inset-bottom)); overflow: clip; }
 .footer__mark {
-  font-size: 20.4vw; line-height: 0.82;
-  display: flex; align-items: center; justify-content: center;
+  font-size: 19vw; line-height: 0.84;
+  display: flex; flex-direction: column; align-items: center;
   overflow: hidden; padding: 0.06em 0 0.07em;
   white-space: nowrap;
 }
+.footer__line { display: flex; align-items: center; justify-content: center; }
 .footer__mark span { display: inline-block; }
 .footer__mark .burst { color: var(--butter); margin: 0 0.02em; animation: spin 16s linear infinite; }
 .js .footer__mark span, .js .footer__mark .burst {
@@ -641,6 +699,11 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 
 /* Small screens */
 @media (max-width: 860px) {
+  .hero::before {
+    background:
+      linear-gradient(180deg, rgba(4, 9, 38, 0.42) 0%, rgba(4, 9, 38, 0.22) 42%, rgba(4, 9, 38, 0.5) 100%),
+      url("../assets/img/chrome-sm.avif") center / cover no-repeat;
+  }
   body { font-size: 16px; }
   .nav { left: 12px; right: 12px; transform: none; justify-content: space-between; padding-left: 18px; width: auto; max-width: none; }
   .nav.is-hidden { transform: translateY(-160%); }
@@ -658,7 +721,7 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 
   /* Room under the deck for the swipe hint, so it never meets the lede. */
   .motion .fan { margin-bottom: clamp(78px, 21vw, 104px); }
-  .motion .fan__hint { top: calc(100% + 40px); font-size: 11px; }
+  .motion .fan__hint { top: calc(100% + 34px); font-size: 11px; }
   .hero__foot { margin-top: auto; }
 
   .motion .collection__copy { top: 92px; left: var(--pad); right: var(--pad); width: auto; transform: none; }
@@ -716,3 +779,71 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 .reduce .fcard:nth-child(2) { transform: translate(calc(var(--fw) * var(--fan-step) * -1), calc(var(--fw) * 0.035)) rotate(-5deg); }
 .reduce .fcard:nth-child(4) { transform: translate(calc(var(--fw) * var(--fan-step)), calc(var(--fw) * 0.035)) rotate(5deg); }
 .reduce .fcard:nth-child(5) { transform: translate(calc(var(--fw) * var(--fan-step) * 2), calc(var(--fw) * 0.14)) rotate(10deg); }
+
+/* Liquid glass fallbacks: solid and readable when people ask for it. */
+.reduce .hero::before { animation: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .nav, .glass, .menu__foot a, .motion .fan__hint { background: var(--ink); }
+  .nav::after, .glass::after { display: none; }
+  .hero::before { background: linear-gradient(rgba(4, 9, 38, 0.72), rgba(4, 9, 38, 0.72)), url("../assets/img/chrome.avif") center / cover no-repeat; animation: none; }
+  .menu { background: #0a1440; }
+}
+@media (prefers-contrast: more) {
+  .nav::before, .glass::before, .menu__foot a::before, .motion .fan__hint::before { background: var(--bone); }
+}
+
+/* ===== Liquid glass cards =====
+   Every card keeps its own color (--lg-c) and becomes tinted liquid chrome:
+   the business card chrome shows through a veil of that color, under a sheen,
+   a bright top rim and the oil slick edge. No blur, nothing extra animates. */
+:root { --lg-c: var(--ink); --lg-veil: 76%; }
+.on-cobalt { --lg-c: var(--cobalt); }
+.on-ink { --lg-c: var(--ink); }
+.on-bone { --lg-c: #efe8da; }
+.on-butter { --lg-c: var(--butter); }
+.on-vermilion { --lg-c: var(--vermilion); }
+.wcard { --lg-c: #1a1922; }
+.wcard--butter { --lg-c: var(--butter); }
+.wcard--cobalt { --lg-c: var(--cobalt); }
+.orb { --lg-c: var(--ink); }
+.sheet { --lg-c: #f1ece1; --lg-veil: 86%; }
+.tile__card { --lg-c: #ddd5c4; }
+.tile__card--ink { --lg-c: var(--ink); }
+.wcard, .orb, .sheet, .tile__card {
+  --lg-veil-c: color-mix(in srgb, var(--lg-c) var(--lg-veil), transparent);
+  border: 1.5px solid transparent;
+  background:
+    var(--glass-sheen) padding-box,
+    linear-gradient(var(--lg-veil-c), var(--lg-veil-c)) padding-box,
+    url("../assets/img/chrome-sm.avif") center / cover padding-box,
+    linear-gradient(var(--lg-c), var(--lg-c)) padding-box,
+    var(--glass-edge) border-box;
+  background-blend-mode: normal, normal, luminosity, normal, normal;
+}
+.wcard { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 44px 80px -34px rgba(0, 0, 0, 0.8); }
+.tile__card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 34px 50px -30px rgba(14, 13, 19, 0.5); }
+.orb { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -10px 24px rgba(0, 0, 0, 0.35), 0 24px 44px -20px rgba(14, 13, 19, 0.6); }
+.sheet { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 40px 90px -30px rgba(0, 0, 0, 0.7); }
+/* Solid buttons keep their color but pick up the glass gloss. */
+.btn {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 58%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -2px 6px rgba(0, 0, 0, 0.1), 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 860px) {
+  .tile {
+    --lg-c: var(--ink);
+    --lg-veil-c: color-mix(in srgb, var(--lg-c) var(--lg-veil), transparent);
+  border: 1.5px solid transparent;
+    background:
+      var(--glass-sheen) padding-box,
+      linear-gradient(var(--lg-veil-c), var(--lg-veil-c)) padding-box,
+      url("../assets/img/chrome-sm.avif") center / cover padding-box,
+      linear-gradient(var(--lg-c), var(--lg-c)) padding-box,
+      var(--glass-edge) border-box;
+    background-blend-mode: normal, normal, luminosity, normal, normal;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 22px 40px -24px rgba(14, 13, 19, 0.55);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .wcard, .orb, .sheet, .tile__card, .tile { background: var(--lg-c) padding-box, var(--glass-edge) border-box; }
+}
