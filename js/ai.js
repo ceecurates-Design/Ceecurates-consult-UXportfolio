@@ -1,5 +1,5 @@
-/* AI Consulting page: the scripted sample conversation, the time back
-   calculator, and the flip cards. No network calls, nothing is recorded. */
+/* AI Consulting page: the scripted sample conversation and the time back
+   calculator. No network calls, nothing is recorded. */
 (() => {
   const html = document.documentElement;
   const reduce = html.classList.contains('reduce');
@@ -202,12 +202,4 @@
     Object.values(inputs).forEach((i) => i.addEventListener('input', update));
     update();
   }
-
-  /* ---------- Flip cards ---------- */
-  qsa('[data-flip]').forEach((card) => {
-    card.addEventListener('click', () => {
-      const on = card.getAttribute('aria-pressed') !== 'true';
-      card.setAttribute('aria-pressed', String(on));
-    });
-  });
 })();

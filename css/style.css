@@ -847,3 +847,18 @@ html:not(.js) .loader, .skip-loader .loader { display: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .wcard, .orb, .sheet, .tile__card, .tile { background: var(--lg-c) padding-box, var(--glass-edge) border-box; }
 }
+
+/* About: life outside the work */
+.about__life { margin-top: 1.3em; font-weight: 700; font-stretch: 88%; font-size: clamp(1.25rem, 2.2vw, 2rem); line-height: 1.15; letter-spacing: -0.01em; max-width: 26ch; }
+.about__life b { color: var(--butter); font-weight: 800; }
+.life { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(12px, 1.6vw, 20px); align-items: end; margin-top: clamp(24px, 3vw, 40px); max-width: 680px; }
+.life__pic {
+  margin: 0; border-radius: 18px; overflow: hidden;
+  border: 1.5px solid transparent; background: var(--glass-edge) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 34px 60px -30px rgba(3, 6, 70, 0.85);
+}
+.life__pic img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 16.5px; }
+.life__pic--son { aspect-ratio: 3 / 4; rotate: -2deg; }
+.life__pic--cheetah { aspect-ratio: 4 / 3; rotate: 1.5deg; margin-bottom: clamp(18px, 3vw, 44px); }
+@media (max-width: 860px) { .life { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); } }
+.life__pic--cheetah img { object-position: 35% 72%; }
